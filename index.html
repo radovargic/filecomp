@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FileComp</title>
+<link rel="stylesheet" href="style.css?v=1.0">
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand">File<span>Comp</span></div>
+  <div class="group">
+    <button id="btnNew" type="button" title="Start a new comparison (the current history is cleared)">New</button>
+    <button id="btnExample" type="button" title="Load two sample texts">Example</button>
+  </div>
+  <div class="group">
+    <button id="btnUndo" type="button" title="Undo (⌘Z)">↶ Undo</button>
+    <button id="btnRedo" type="button" title="Redo (⇧⌘Z)">↷ Redo</button>
+  </div>
+  <div class="group">
+    <button id="btnPrev" type="button" title="Previous difference (⌥↑)">▲</button>
+    <span id="diffPos" class="diff-pos">–</span>
+    <button id="btnNext" type="button" title="Next difference (⌥↓)">▼</button>
+  </div>
+  <button id="btnSwap" type="button" title="Swap left and right">⇄ Swap</button>
+  <div class="group opts">
+    <button id="optWs" type="button" class="toggle" aria-pressed="false" title="Lines that differ only in spaces count as equal">Ignore spaces</button>
+    <button id="optCase" type="button" class="toggle" aria-pressed="false" title="Upper/lower case is ignored">Ignore case</button>
+    <button id="optOnly" type="button" class="toggle" aria-pressed="false" title="Hide equal lines except around differences">Only differences</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="optHist" type="button" class="toggle" aria-pressed="true" title="Show / hide the history of changes">History</button>
+</header>
+
+<div id="ctxbar" class="ctxbar"></div>
+
+<div class="layout" id="layout">
+  <main class="cmp-col">
+    <div class="heads" id="heads">
+      <div class="head" data-s="L" id="headL">
+        <span class="side-tag">Left</span>
+        <span class="fname" id="nameL">—</span><span class="dirty" id="dirtyL" hidden title="Changed since opened / saved">●</span>
+        <span class="meta" id="metaL"></span>
+        <span class="head-btns">
+          <button type="button" class="small" data-act="open" title="Open a file into the left panel (or drop it here)">Open…</button>
+          <button type="button" class="small" data-act="save" title="Save the left text">Save</button>
+          <button type="button" class="small" data-act="edit" title="Edit or paste the whole left text">Edit text…</button>
+        </span>
+      </div>
+      <div class="head-mid"></div>
+      <div class="head" data-s="R" id="headR">
+        <span class="side-tag">Right</span>
+        <span class="fname" id="nameR">—</span><span class="dirty" id="dirtyR" hidden title="Changed since opened / saved">●</span>
+        <span class="meta" id="metaR"></span>
+        <span class="head-btns">
+          <button type="button" class="small" data-act="open" title="Open a file into the right panel (or drop it here)">Open…</button>
+          <button type="button" class="small" data-act="save" title="Save the right text">Save</button>
+          <button type="button" class="small" data-act="edit" title="Edit or paste the whole right text">Edit text…</button>
+        </span>
+      </div>
+    </div>
+    <div class="grid-wrap">
+      <div id="grid" class="grid" tabindex="0"></div>
+      <div id="map" class="map" title="Overview of differences – click to jump"></div>
+      <div id="welcome" class="welcome" hidden>
+        <div class="welcome-box">
+          <h2>Compare two text files</h2>
+          <p>Drop a file on the <b>left</b> or <b>right</b> half of the window, or drop two files at once.<br>
+             You can also use <b>Open…</b> or paste text with <b>Edit text…</b> in each panel.</p>
+          <p class="muted">Every change you make is recorded – undo any step, jump to any earlier state, and save the whole history as a <code>.fchist</code> file.</p>
+          <p><button id="btnExample2" type="button">Show an example</button></p>
+        </div>
+      </div>
+      <div id="dropL" class="drop-zone" data-s="L" hidden><span>Drop to open on the left</span></div>
+      <div id="dropR" class="drop-zone" data-s="R" hidden><span>Drop to open on the right</span></div>
+    </div>
+  </main>
+
+  <aside class="history" id="history">
+    <div class="hist-head">
+      <h3>History <small id="histCount"></small></h3>
+      <div class="hist-btns">
+        <button id="btnSaveHist" type="button" class="small" title="Save the full history of changes as a .fchist file">Save history</button>
+        <button id="btnOpenHist" type="button" class="small" title="Open a .fchist file and continue where it ended">Open history…</button>
+      </div>
+      <p class="hist-hint">Click a step to return to it. Nothing is lost: steps you went back from stay in the list (grey).</p>
+    </div>
+    <ol id="histList" class="hist-list"></ol>
+  </aside>
+</div>
+
+<footer class="status">
+  <span id="stDiff"></span>
+  <span class="spacer"></span>
+  <span id="stInfo"></span>
+  <span id="stHist"></span>
+  <span id="stVer">FileComp</span>
+</footer>
+
+<input id="fileL" type="file" hidden>
+<input id="fileR" type="file" hidden>
+<input id="fileHist" type="file" accept=".fchist,.json" hidden>
+
+<div id="editDlg" class="dlg" hidden>
+  <div class="dlg-box wide" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">Edit text</h3>
+    <textarea id="editText" spellcheck="false"></textarea>
+    <div class="dlg-btns">
+      <span class="muted small-note">The change is recorded as one step in the history.</span>
+      <button id="editCancel" type="button">Cancel</button>
+      <button id="editApply" type="button" class="primary">Apply</button>
+    </div>
+  </div>
+</div>
+
+<div id="dlg" class="dlg" hidden>
+  <div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlgMsg">
+    <p id="dlgMsg"></p>
+    <div class="dlg-btns">
+      <button id="dlgAlt" type="button" class="dlg-alt" hidden></button>
+      <button id="dlgNo" type="button">Cancel</button>
+      <button id="dlgYes" type="button" class="primary">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/diff.js?v=1.0"></script>
+<script src="js/history.js?v=1.0"></script>
+<script src="js/app.js?v=1.0"></script>
+</body>
+</html>
