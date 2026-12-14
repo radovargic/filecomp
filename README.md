@@ -3,8 +3,11 @@
 Side-by-side comparison of two text files with a full, never-lost history of every change you make.
 A static web page – no libraries, no build step, no server code.
 
+Live: https://radovargic.github.io/filecomp/
+
 ## Start
 
+- Online: https://radovargic.github.io/filecomp/ (everything stays in your browser; files are not uploaded anywhere).
 - Double-click `FileComp.command` – it starts a small local web server on `http://127.0.0.1:8790/` and opens it in the browser.
   The port is fixed so the browser finds your unfinished comparison next time.
 - Or serve the folder with any static web server (e.g. `python3 -m http.server`) and open `index.html`.

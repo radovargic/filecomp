@@ -1,7 +1,9 @@
 # FileComp – história vývoja
 
 Porovnávač dvoch textových súborov (v duchu Beyond Compare) s úplnou históriou úprav.
-Vyvíja sa v tomto priečinku (`00_APPS/FILECOMP`), lokálny git repozitár; na GitHub zatiaľ nie.
+Vyvíja sa v tomto priečinku (`00_APPS/FILECOMP`) a potom sa pushuje na GitHub:
+https://github.com/radovargic/filecomp (verejný, vetva `main`), web na GitHub Pages: https://radovargic.github.io/filecomp/ (repozitár založený 14. 12. 2026).
+Push na `main` hneď nasadí web.
 Postup rovnaký ako pri MDhist (`00_APPS/MDHIST`): statická webová stránka bez knižníc, UI po anglicky.
 
 ## Zadanie (14. 12. 2026, pôvodné slová)
