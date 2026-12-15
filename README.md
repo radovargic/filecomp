@@ -21,7 +21,7 @@ Live: https://radovargic.github.io/filecomp/
 - **Moved text** is detected: a block that disappeared in one place and appeared elsewhere is purple and has a
   tag with the matching line number – click it to jump there. Moved lines that were also edited show the edits.
 - **Navigation**: ▲ ▼ or ⌥↑ / ⌥↓ go to the previous / next difference; the strip on the right shows all differences.
-- **Options**: ignore spaces, ignore case, only differences (equal parts folded, click to unfold).
+- **Options**: ignore spaces, ignore case, only differences (equal lines folded, click to unfold; optionally keep 1, 3 or 5 lines of context around each difference).
 
 ## Changing the texts
 

@@ -41,6 +41,11 @@ Oprava prehľadovej lišty vpravo: pri vypnutom *Only differences* sa značky zm
 Príčina: bloky riadkov majú `content-visibility: auto`, preto sú pre riadky `offsetParent` a `offsetTop` sa počítal od začiatku bloku, nie súboru; v nevykreslených blokoch bol navyše 0.
 Poloha sa teraz meria cez `getBoundingClientRect`, v nevykreslených blokoch sa odhadne z polohy a výšky bloku a lišta sa prepočíta, keď prehliadač blok vykreslí (`contentvisibilityautostatechange`).
 
+## v1.2 (15. 12. 2026)
+
+*Only differences* skryje všetky rovnaké riadky (doteraz nechávalo 3 riadky kontextu okolo každého rozdielu, takže v krátkych súboroch ako Example nezmizlo takmer nič).
+Kontext sa dá zapnúť výberom vedľa tlačidla (0 / 1 / 3 / 5 riadkov, predvolene 0); výber sa ukazuje len pri zapnutom režime a pamätá sa v `opts.ctx`.
+
 ## Nápady na ďalej
 
 - Ťahanie vybraných riadkov myšou na druhú stranu (drag & drop riadkov).

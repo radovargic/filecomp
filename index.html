@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FileComp</title>
-<link rel="stylesheet" href="style.css?v=1.1">
+<link rel="stylesheet" href="style.css?v=1.2">
 </head>
 <body>
 <header class="toolbar">
@@ -26,7 +26,13 @@
   <div class="group opts">
     <button id="optWs" type="button" class="toggle" aria-pressed="false" title="Lines that differ only in spaces count as equal">Ignore spaces</button>
     <button id="optCase" type="button" class="toggle" aria-pressed="false" title="Upper/lower case is ignored">Ignore case</button>
-    <button id="optOnly" type="button" class="toggle" aria-pressed="false" title="Hide equal lines except around differences">Only differences</button>
+    <button id="optOnly" type="button" class="toggle" aria-pressed="false" title="Hide equal lines (click a fold to show them)">Only differences</button>
+    <select id="optCtx" title="Equal lines shown around each difference" hidden>
+      <option value="0">No context</option>
+      <option value="1">Context: 1 line</option>
+      <option value="3">Context: 3 lines</option>
+      <option value="5">Context: 5 lines</option>
+    </select>
   </div>
   <div class="spacer"></div>
   <button id="optHist" type="button" class="toggle" aria-pressed="true" title="Show / hide the history of changes">History</button>
@@ -126,8 +132,8 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="js/diff.js?v=1.1"></script>
-<script src="js/history.js?v=1.1"></script>
-<script src="js/app.js?v=1.1"></script>
+<script src="js/diff.js?v=1.2"></script>
+<script src="js/history.js?v=1.2"></script>
+<script src="js/app.js?v=1.2"></script>
 </body>
 </html>

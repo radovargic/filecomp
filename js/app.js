@@ -5,14 +5,14 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.1';
+  const APP_VERSION = '1.2';
   const D = window.FcDiff, FH = window.FcHistory;
   const $ = (id) => document.getElementById(id);
   const OTHER = { L: 'R', R: 'L' };
   const SNAME = { L: 'left', R: 'right' };
   const TO_ARROW = { L: '←', R: '→' };
   const OPTS_KEY = 'filecomp:opts';
-  const CTX = 3;            // počet rovnakých riadkov okolo rozdielu v režime „Only differences“
+  const CTX_CHOICES = [0, 1, 3, 5];  // koľko rovnakých riadkov nechať okolo rozdielu v režime „Only differences“
   const HIST_PAGE = 300;
 
   // ---------- stav ----------
@@ -29,7 +29,7 @@
   let savedByName = new Map();   // meno súboru -> text pri poslednom otvorení / uložení
   let handles = new Map();       // meno súboru -> FileSystemFileHandle (uloženie na pôvodné miesto)
   let editing = null;            // rozpísaná úprava riadku
-  const opts = Object.assign({ ignoreWs: false, ignoreCase: false, onlyDiff: false, showHist: true }, readJSON(localStorage.getItem(OPTS_KEY)));
+  const opts = Object.assign({ ignoreWs: false, ignoreCase: false, onlyDiff: false, ctx: 0, showHist: true }, readJSON(localStorage.getItem(OPTS_KEY)));
 
   function readJSON(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
   function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -426,6 +426,7 @@
     const sr = selRows();
     let vis = null;
     if (opts.onlyDiff) {
+      const CTX = CTX_CHOICES.includes(opts.ctx) ? opts.ctx : 0;
       vis = new Uint8Array(n);
       for (let i = 0; i < n; i++) {
         if (rows[i].t !== 'eq' || rows[i].ws) for (let k = Math.max(0, i - CTX); k <= Math.min(n - 1, i + CTX); k++) vis[k] = 1;
@@ -861,6 +862,8 @@
   function applyOpts() {
     for (const [id, k] of Object.entries(toggles)) $(id).setAttribute('aria-pressed', String(!!opts[k]));
     $('layout').classList.toggle('hist-hidden', !opts.showHist);
+    $('optCtx').hidden = !opts.onlyDiff;
+    $('optCtx').value = String(CTX_CHOICES.includes(opts.ctx) ? opts.ctx : 0);
     localStorage.setItem(OPTS_KEY, JSON.stringify(opts));
   }
   for (const [id, k] of Object.entries(toggles)) {
@@ -870,6 +873,11 @@
       if (k !== 'showHist') { curHunk = -1; expanded = new Set(); render(); }
     };
   }
+  $('optCtx').onchange = () => {
+    opts.ctx = +$('optCtx').value;
+    applyOpts();
+    expanded = new Set(); render();
+  };
 
   // ---------- dialóg a hlásenia ----------
   function ask(msg, o) {
