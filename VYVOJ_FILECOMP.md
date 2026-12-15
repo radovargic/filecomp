@@ -35,6 +35,12 @@ Doplnené počas vývoja: súbory sa do panelov dostanú aj pretiahnutím (drop)
 - **Relácia** sa po každom kroku ukladá do IndexedDB (aj handle súborov) – zatvorenie karty nič nestratí.
 - Spúšťač `FileComp.command` (python http.server na 127.0.0.1:8790, pevný port kvôli IndexedDB).
 
+## v1.1 (15. 12. 2026)
+
+Oprava prehľadovej lišty vpravo: pri vypnutom *Only differences* sa značky zmien v dlhom súbore kreslili navrchu, hoci boli na konci.
+Príčina: bloky riadkov majú `content-visibility: auto`, preto sú pre riadky `offsetParent` a `offsetTop` sa počítal od začiatku bloku, nie súboru; v nevykreslených blokoch bol navyše 0.
+Poloha sa teraz meria cez `getBoundingClientRect`, v nevykreslených blokoch sa odhadne z polohy a výšky bloku a lišta sa prepočíta, keď prehliadač blok vykreslí (`contentvisibilityautostatechange`).
+
 ## Nápady na ďalej
 
 - Ťahanie vybraných riadkov myšou na druhú stranu (drag & drop riadkov).

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '1.0';
+  const APP_VERSION = '1.1';
   const D = window.FcDiff, FH = window.FcHistory;
   const $ = (id) => document.getElementById(id);
   const OTHER = { L: 'R', R: 'L' };
@@ -560,18 +560,33 @@
     const map = $('map'), g = $('grid'), n = cmp.rows.length;
     if (!n) { map.innerHTML = ''; return; }
     const total = Math.max(g.scrollHeight, g.clientHeight) || 1;
-    const pos = (i) => {
+    // Poloha prvku v mriežke [hore, dole] od začiatku obsahu. Bloky .blk majú content-visibility,
+    // takže sú pre riadky offsetParent (offsetTop je od začiatku bloku) – meria sa preto cez
+    // getBoundingClientRect. Bloky mimo obrazovky prehliadač nevykresľuje; tam sa poloha
+    // odhadne z polohy a výšky bloku podľa poradia prvku v bloku.
+    const g0 = g.getBoundingClientRect().top - g.scrollTop;
+    const span = (el) => {
+      const blk = el.parentElement;
+      const skipped = el.checkVisibility ? !el.checkVisibility({ contentVisibilityAuto: true }) : !el.offsetHeight;
+      if (skipped && blk && blk.classList.contains('blk')) {
+        const br = blk.getBoundingClientRect(), kids = blk.children;
+        const k = Array.prototype.indexOf.call(kids, el), hk = br.height / kids.length;
+        return [br.top - g0 + k * hk, br.top - g0 + (k + 1) * hk];
+      }
+      const r = el.getBoundingClientRect();
+      return [r.top - g0, r.bottom - g0];
+    };
+    const pos = (i, end) => {
       const el = rowEl(i);
-      if (el) return el.offsetTop;
+      if (el) return span(el)[end ? 1 : 0];
       const f = [...g.querySelectorAll('.fold')].filter((b) => +b.dataset.fold <= i).pop();
-      return f ? f.offsetTop : (i / n) * total;
+      return f ? span(f)[end ? 1 : 0] : ((i + (end ? 1 : 0)) / n) * total;
     };
     const out = [];
     for (const h of cmp.hunks) {
       const rows = cmp.rows.slice(h.r0, h.r1 + 1);
       const kind = rows.some((r) => r.mv >= 0) ? 'mv' : rows.some((r) => r.t === 'chg') || (rows.some((r) => r.t === 'del') && rows.some((r) => r.t === 'ins')) ? 'chg' : rows[0].t;
-      const top = pos(h.r0), endEl = rowEl(h.r1);
-      const bottom = endEl ? endEl.offsetTop + endEl.offsetHeight : top + (h.r1 - h.r0 + 1) * 20;
+      const top = pos(h.r0), bottom = Math.max(pos(h.r1, true), top);
       out.push(`<i class="${kind}" style="top:${(top / total) * 100}%;height:${((bottom - top) / total) * 100}%"></i>`);
     }
     out.push('<div class="view" id="mapView"></div>');
@@ -712,6 +727,9 @@
     startEdit(tx.dataset.s, +tx.parentElement.dataset.r);
   });
   $('grid').addEventListener('scroll', updateMapView, { passive: true });
+  // keď prehliadač vykreslí blok, ktorý predtým preskočil, zmení sa jeho výška – prepočítať lištu
+  let mapTimer = 0;
+  $('grid').addEventListener('contentvisibilityautostatechange', () => { clearTimeout(mapTimer); mapTimer = setTimeout(renderMap, 200); }, true);
   let resizeTimer = 0;
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderMap, 150); });
 
