@@ -73,3 +73,8 @@ Live: https://radovargic.github.io/filecomp/
 
 Each step stores only what changed: per side a replacement `{p, d, i}` (position, deleted, inserted),
 changed file name / line endings in `meta`, or `"swap": true`. Any state is rebuilt by walking the tree.
+
+## Install and offline use
+
+The web version is a PWA. In Chrome on Android, open the menu ⋮ → **Add to Home screen** → **Install**. After the first visit it also works without a connection.
+Files available offline are listed in `sw.js`; add any new app file there.

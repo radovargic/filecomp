@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FileComp</title>
+<meta name="theme-color" content="#2f4a6d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="stylesheet" href="style.css?v=1.2">
 </head>
 <body>
@@ -135,5 +139,11 @@
 <script src="js/diff.js?v=1.2"></script>
 <script src="js/history.js?v=1.2"></script>
 <script src="js/app.js?v=1.2"></script>
+<script>
+// Install and offline mode (PWA); not used when opened from disk
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
 </body>
 </html>
