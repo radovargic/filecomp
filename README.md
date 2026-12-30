@@ -74,6 +74,16 @@ Live: https://radovargic.github.io/filecomp/
 Each step stores only what changed: per side a replacement `{p, d, i}` (position, deleted, inserted),
 changed file name / line endings in `meta`, or `"swap": true`. Any state is rebuilt by walking the tree.
 
+## macOS app
+
+The same app in a native window (Swift + WKWebView), offline, for macOS 12 or newer (Apple Silicon and Intel).
+Get the DMG from [Releases](../../releases/latest); first-launch steps are in its `README.txt`.
+
+- Open one or two files with *File → Open…*, from Finder (*Open With → FileComp*) or by dropping them on the window; `.fchist` files open by double-click.
+- *Save* (⌘S) writes to the original file. After the app is restarted, the first save asks for the location, starting in the original folder.
+
+Build: `macos/build_dmg.sh` (settings in `macos/app.conf`, needs the Xcode Command Line Tools).
+
 ## Install and offline use
 
 The web version is a PWA. In Chrome on Android, open the menu ⋮ → **Add to Home screen** → **Install**. After the first visit it also works without a connection.

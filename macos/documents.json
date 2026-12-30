@@ -1,0 +1,10 @@
+{
+  "CFBundleDocumentTypes": [
+    { "CFBundleTypeName": "FileComp history", "CFBundleTypeRole": "Editor", "LSHandlerRank": "Owner", "LSItemContentTypes": ["io.github.radovargic.fchist"] },
+    { "CFBundleTypeName": "Text file", "CFBundleTypeRole": "Editor", "LSHandlerRank": "Alternate", "LSItemContentTypes": ["public.text"] }
+  ],
+  "UTExportedTypeDeclarations": [
+    { "UTTypeIdentifier": "io.github.radovargic.fchist", "UTTypeDescription": "FileComp history", "UTTypeConformsTo": ["public.json"],
+      "UTTypeTagSpecification": { "public.filename-extension": ["fchist"] } }
+  ]
+}
